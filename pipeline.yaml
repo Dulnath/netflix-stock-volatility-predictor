@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Netflix stock volatility pipeline: train, evaluate, register
+Description: Netflix stock volatility pipeline - train, evaluate, register
 Parameters:
   ArtifactBucket:
     Type: String
