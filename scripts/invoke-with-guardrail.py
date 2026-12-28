@@ -15,7 +15,7 @@ def main():
     parser.add_argument("complaint", type=Path, help="JSON file containing a message")
     parser.add_argument(
         "--endpoint",
-        default=os.environ.get("WORKSHOP_STACK") or "sagemaker-ai-signal-insight-action-workshop",
+        default=os.environ.get("WORKSHOP_STACK") or "nflx-stock-volatility",
         help="SageMaker endpoint name (defaults to WORKSHOP_STACK or the workshop endpoint)",
     )
     args = parser.parse_args()

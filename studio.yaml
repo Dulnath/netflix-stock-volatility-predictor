@@ -1,9 +1,9 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Dedicated SageMaker Studio workspace for inspecting workshop releases
+Description: Dedicated SageMaker Studio workspace for inspecting Netflix volatility model releases
 Parameters:
   WorkshopStackName:
     Type: String
-    Default: sagemaker-ai-signal-insight-action-workshop
+    Default: nflx-stock-volatility
     AllowedPattern: '[A-Za-z][A-Za-z0-9-]{0,53}'
     Description: Base stack name used by the workshop launcher
 

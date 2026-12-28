@@ -2,7 +2,7 @@
 
 ## Registration
 
-`RegisterCandidate` runs in the [SageMaker model-building pipeline](05-managed-training.md) after the billing-recall gate passes. The registry stack creates the Model Package Group `<workshop-stack>-registry`. The package records:
+`RegisterVolatilityModel` runs in the [SageMaker model-building pipeline](05-managed-training.md) after the billing-recall gate passes. The registry stack creates the Model Package Group `<workshop-stack>-registry`. The package records:
 
 - `PendingManualApproval` and a versioned package ARN.
 - The exact S3 training archive URI and ECR serving image digest.

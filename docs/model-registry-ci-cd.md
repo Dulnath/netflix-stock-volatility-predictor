@@ -33,7 +33,7 @@ Run this from the repo root with the subject you set above. The script prints th
 bash scripts/setup-github-iam.sh "$github_subject"
 ```
 
-If an earlier attempt left `${WORKSHOP_STACK:-sagemaker-ai-signal-insight-action-workshop}-github-iam` in `ROLLBACK_COMPLETE`, delete that failed IAM stack and wait for deletion before running setup again. [Troubleshooting](troubleshooting.md)
+If an earlier attempt left `${WORKSHOP_STACK:-nflx-stock-volatility}-github-iam` in `ROLLBACK_COMPLETE`, delete that failed IAM stack and wait for deletion before running setup again. [Troubleshooting](troubleshooting.md)
 
 ### Set GitHub repository variables
 
@@ -51,7 +51,7 @@ For the first endpoint deployment, finish adding these repository variables, the
 
 ## Find the model package ARN
 
-In Studio, open **Pipelines → your workshop pipeline → Executions**. Select the run that built the release you want to deploy and check that `RegisterCandidate` succeeded. Use the version registered by that step.
+In Studio, open **Pipelines → your workshop pipeline → Executions**. Select the run that built the release you want to deploy and check that `RegisterVolatilityModel` succeeded. Use the version registered by that step.
 
 From the AWS CLI, paste the **pipeline execution ARN** printed by `scripts/deploy.sh`. The command below retrieves the **model package ARN** registered by that execution and saves it in `package_arn` for the next commands.
 
@@ -59,15 +59,15 @@ From the AWS CLI, paste the **pipeline execution ARN** printed by `scripts/deplo
 execution_arn='<pipeline execution ARN printed by scripts/deploy.sh>'
 package_arn=$(aws sagemaker list-pipeline-execution-steps \
   --pipeline-execution-arn "$execution_arn" \
-  --query "PipelineExecutionSteps[?StepName=='RegisterCandidate' && StepStatus=='Succeeded'].Metadata.RegisterModel.Arn | [0]" \
+  --query "PipelineExecutionSteps[?StepName=='RegisterVolatilityModel' && StepStatus=='Succeeded'].Metadata.RegisterModel.Arn | [0]" \
   --output text --no-cli-pager) && printf '%s\n' "$package_arn"
 ```
 
-The package ARN ends in `model-package/<workshop-stack>-registry/<version-number>`. If the command returns `None`, check the execution and the `RegisterCandidate` step before proceeding. Use the full package ARN as the GitHub workflow's `model_package_arn` input. [AWS CLI step metadata](https://docs.aws.amazon.com/cli/latest/reference/sagemaker/list-pipeline-execution-steps.html)
+The package ARN ends in `model-package/<workshop-stack>-registry/<version-number>`. If the command returns `None`, check the execution and the `RegisterVolatilityModel` step before proceeding. Use the full package ARN as the GitHub workflow's `model_package_arn` input. [AWS CLI step metadata](https://docs.aws.amazon.com/cli/latest/reference/sagemaker/list-pipeline-execution-steps.html)
 
 ## Review and approve the package
 
-In the workshop's Studio profile, open **Models → Custom models** and find **Registered models → Model Groups**. Open the `<workshop-stack>-registry` group and select the version at the end of the [package ARN from your run](#find-the-model-package-arn). Review **Evaluate → Model Quality**. The pipeline attaches the evaluation report to the package. Use the pipeline's `TrainModel` step to show the training job if the Registry version's **Train** card shows `Undefined`. Confirm that the package is `Completed` and awaiting approval. Record its `ReleaseVersion`.
+In the workshop's Studio profile, open **Models → Custom models** and find **Registered models → Model Groups**. Open the `<workshop-stack>-registry` group and select the version at the end of the [package ARN from your run](#find-the-model-package-arn). Review **Evaluate → Model Quality**. The pipeline attaches the evaluation report to the package. Use the pipeline's `TrainNflxVolatilityModel` step to show the training job if the Registry version's **Train** card shows `Undefined`. Confirm that the package is `Completed` and awaiting approval. Record its `ReleaseVersion`.
 
 ```bash
 aws sagemaker describe-model-package --model-package-name "$package_arn" \

@@ -12,7 +12,7 @@ fi
 : "${WORKSHOP_ACCOUNT_ID:?Set WORKSHOP_ACCOUNT_ID to the approved teaching account ID}"
 export AWS_PAGER=""
 
-stack="${WORKSHOP_STACK:-sagemaker-ai-signal-insight-action-workshop}"
+stack="${WORKSHOP_STACK:-nflx-stock-volatility}"
 if [[ ! "$stack" =~ ^[A-Za-z][A-Za-z0-9-]{0,53}$ ]]; then
   echo "Choose a CloudFormation base stack name of at most 54 characters." >&2
   exit 2

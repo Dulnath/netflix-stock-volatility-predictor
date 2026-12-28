@@ -11,7 +11,7 @@ package_arn="$1"
 : "${WORKSHOP_ACCOUNT_ID:?Set WORKSHOP_ACCOUNT_ID to the approved teaching account ID}"
 export AWS_PAGER=""
 
-stack="${WORKSHOP_STACK:-sagemaker-ai-signal-insight-action-workshop}"
+stack="${WORKSHOP_STACK:-nflx-stock-volatility}"
 registry_group="${stack}-registry"
 
 account=$(aws sts get-caller-identity --query Account --output text)

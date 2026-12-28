@@ -8,7 +8,7 @@ Parameters:
     ConstraintDescription: Supply the exact GitHub repo subject for refs/heads/main.
   WorkshopStack:
     Type: String
-    Default: sagemaker-ai-signal-insight-action-workshop
+    Default: nflx-stock-volatility
     AllowedPattern: '[A-Za-z][A-Za-z0-9-]{0,53}'
   ArtifactBucket:
     Type: String

@@ -19,7 +19,7 @@ Record the region and the pricing date for your estimate. [SageMaker AI pricing]
 Use the same approved profile and region as deployment. Check the account with STS before deleting resources. The Bedrock workshop stack owns the shared guardrail. Keep that stack available through the Bedrock session and follow its cleanup guide afterward.
 
 ```bash
-stack="${WORKSHOP_STACK:-sagemaker-ai-signal-insight-action-workshop}"
+stack="${WORKSHOP_STACK:-nflx-stock-volatility}"
 aws sts get-caller-identity
 aws cloudformation delete-stack --stack-name "$stack"
 aws cloudformation wait stack-delete-complete --stack-name "$stack"

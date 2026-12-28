@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: SageMaker AI real-time complaint classification workshop
+Description: SageMaker AI real-time Netflix stock volatility endpoint
 Parameters:
   ArtifactBucket:
     Type: String

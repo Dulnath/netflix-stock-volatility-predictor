@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Native SageMaker pipeline for training, evaluation and registration
+Description: Netflix stock volatility pipeline: train, evaluate, register
 Parameters:
   ArtifactBucket:
     Type: String
@@ -79,7 +79,7 @@ Resources:
     Type: AWS::SageMaker::Pipeline
     Properties:
       PipelineName: !Ref AWS::StackName
-      PipelineDescription: Train, evaluate, and register a workshop candidate
+      PipelineDescription: Train, evaluate and register the Netflix stock volatility model
       RoleArn: !GetAtt PipelineRole.Arn
       PipelineDefinition:
         PipelineDefinitionS3Location:

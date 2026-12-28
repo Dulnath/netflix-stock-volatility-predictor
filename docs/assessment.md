@@ -26,7 +26,7 @@ Precision and accuracy are recorded in the report for the approver but do not ga
 
 ## Pipeline, approval, deployment, inference
 
-1. `bash scripts/deploy.sh <release>` runs the SageMaker Pipeline: `TrainModel` → `EvaluateModel` → `CheckEvaluationGate` (both metrics must pass) → `RegisterCandidate` (`PendingManualApproval`) or `RejectBelowThreshold` (execution fails, **no package**).
+1. `bash scripts/deploy.sh <release>` runs the SageMaker Pipeline: `TrainNflxVolatilityModel` → `EvaluateOnRecentMarket` → `CheckQualityGate` (both metrics must pass) → `RegisterVolatilityModel` (`PendingManualApproval`) or `RejectFailedModel` (execution fails, **no package**).
 2. A human reviews `evaluation.json` in Model Registry and sets the package to **Approved**.
 3. A separate workflow, [deploy-approved.yml](../.github/workflows/deploy-approved.yml), takes the package ARN. It refuses anything not `Approved`+`Completed`, assumes an AWS role by GitHub OIDC, and deploys the exact artifact and image digest. Build and deploy are separate so training credentials cannot release, and approval is the only door to production. [Why](mlops.md#why-separate-model-building-and-deployment)
 4. Authenticated inference: the endpoint has no public URL; every call is SigV4-signed IAM.
@@ -42,7 +42,7 @@ Evidence: an unsigned request is rejected, and `modelVersion` equals the approve
 ```bash
 python -m pytest -q -s tests/test_gate.py
 ```
-`test_bad_model_fails_gate` trains on inverted labels and asserts the gate rejects it (`roc_auc=0.251 < 0.6`, `high_volatility_recall=0.196 < 0.6`). In AWS the same thresholds drive `CheckEvaluationGate`, so that model would hit `RejectBelowThreshold` and never be registered. CI runs these tests on every push.
+`test_bad_model_fails_gate` trains on inverted labels and asserts the gate rejects it (`roc_auc=0.251 < 0.6`, `high_volatility_recall=0.196 < 0.6`). In AWS the same thresholds drive `CheckQualityGate`, so that model would hit `RejectFailedModel` and never be registered. CI runs these tests on every push.
 
 ### Rollback to a previously approved version (explained, not run)
 

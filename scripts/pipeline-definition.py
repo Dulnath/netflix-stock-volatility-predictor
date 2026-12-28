@@ -1,4 +1,4 @@
-"""Emit the SageMaker Pipelines definition for one workshop release."""
+"""Emit the Netflix volatility SageMaker Pipelines definition for one release."""
 
 import json
 from pathlib import Path
@@ -13,7 +13,7 @@ from gate import GATE  # noqa: E402  (thresholds shared with the local gate test
     package_group, version, training_type, evaluation_type, serving_type,
 ) = sys.argv[1:]
 
-model_uri = {"Get": "Steps.TrainModel.ModelArtifacts.S3ModelArtifacts"}
+model_uri = {"Get": "Steps.TrainNflxVolatilityModel.ModelArtifacts.S3ModelArtifacts"}
 report_prefix = {
     "Std:Join": {
         "On": "/",
@@ -28,7 +28,7 @@ report_uri = {
 }
 
 training = {
-    "Name": "TrainModel",
+    "Name": "TrainNflxVolatilityModel",
     "Type": "Training",
     "Arguments": {
         "RoleArn": job_role,
@@ -67,7 +67,7 @@ def processing_input(name, uri):
 
 
 evaluation = {
-    "Name": "EvaluateModel",
+    "Name": "EvaluateOnRecentMarket",
     "Type": "Processing",
     "PropertyFiles": [{
         "PropertyFileName": "EvaluationReport",
@@ -102,11 +102,11 @@ evaluation = {
     },
 }
 register = {
-    "Name": "RegisterCandidate",
+    "Name": "RegisterVolatilityModel",
     "Type": "RegisterModel",
     "Arguments": {
         "ModelPackageGroupName": package_group,
-        "ModelPackageDescription": f"Workshop pipeline release {version}",
+        "ModelPackageDescription": f"Netflix stock volatility model, release {version}",
         "ModelApprovalStatus": "PendingManualApproval",
         "SkipModelValidation": "All",
         "CustomerMetadataProperties": {"ReleaseVersion": version},
@@ -123,20 +123,20 @@ register = {
 }
 PARAMETERS = {"roc_auc": "MinimumRocAuc", "high_volatility_recall": "MinimumHighVolatilityRecall"}
 gate = {
-    "Name": "CheckEvaluationGate",
+    "Name": "CheckQualityGate",
     "Type": "Condition",
     "Arguments": {
         "Conditions": [{
             "Type": "GreaterThanOrEqualTo",
             "LeftValue": {"Std:JsonGet": {
-                "PropertyFile": {"Get": "Steps.EvaluateModel.PropertyFiles.EvaluationReport"},
+                "PropertyFile": {"Get": "Steps.EvaluateOnRecentMarket.PropertyFiles.EvaluationReport"},
                 "Path": f"multiclass_classification_metrics.{metric}.value",
             }},
             "RightValue": {"Get": f"Parameters.{parameter}"},
         } for metric, parameter in PARAMETERS.items()],  # all conditions must hold
         "IfSteps": [register],
         "ElseSteps": [{
-            "Name": "RejectBelowThreshold",
+            "Name": "RejectFailedModel",
             "Type": "Fail",
             "Arguments": {"ErrorMessage": "Evaluation metrics are below the configured quality gate."},
         }],

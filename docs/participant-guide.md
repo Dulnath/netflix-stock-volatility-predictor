@@ -10,7 +10,7 @@ Follow the [Studio walkthrough](deployment-demo-playbook.md#inspect-the-run-in-s
 
 ```bash
 mkdir -p artifacts
-endpoint='sagemaker-ai-signal-insight-action-workshop' # Replace if your instructor shares a different name.
+endpoint='nflx-stock-volatility' # Replace if your instructor shares a different name.
 aws sagemaker-runtime invoke-endpoint \
   --endpoint-name "$endpoint" \
   --content-type application/json \

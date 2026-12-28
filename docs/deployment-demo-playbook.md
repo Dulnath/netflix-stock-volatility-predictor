@@ -35,11 +35,11 @@ In the SageMaker AI console, open **Domains**, choose the printed workshop domai
 
 | Step | Evidence to inspect |
 |---|---|
-| `TrainModel` | The training job writes a versioned `model.tar.gz` to S3. |
-| `EvaluateModel` | The Processing job uses that archive, scores the 16 held-out rows, and writes `evaluation.json` to S3. After registration, view the report in the model version's **Evaluate → Model Quality** card in Studio. |
-| `CheckBillingRecall` | Reads billing recall from `evaluation.json` and passes when it is at least `MinimumBillingRecall`, which defaults to `0.50`. |
-| `RegisterCandidate` | A pass produces a versioned `PendingManualApproval` package. Copy the exact package ARN. |
-| `RejectBelowThreshold` | A miss fails the execution before registration. |
+| `TrainNflxVolatilityModel` | The training job writes a versioned `model.tar.gz` to S3. |
+| `EvaluateOnRecentMarket` | The Processing job uses that archive, scores the 16 held-out rows, and writes `evaluation.json` to S3. After registration, view the report in the model version's **Evaluate → Model Quality** card in Studio. |
+| `CheckQualityGate` | Reads billing recall from `evaluation.json` and passes when it is at least `MinimumBillingRecall`, which defaults to `0.50`. |
+| `RegisterVolatilityModel` | A pass produces a versioned `PendingManualApproval` package. Copy the exact package ARN. |
+| `RejectFailedModel` | A miss fails the execution before registration. |
 
 The local check found **13/16 correct overall** and **2/4 actual billing cases caught**. Billing recall is `2 ÷ 4 = 0.50`, so this candidate meets the default gate exactly. Read the live report for your run. The gate controls registration. The inference score threshold controls routing for an individual complaint. Four billing cases are too few to support a production release decision.
 
@@ -48,7 +48,7 @@ The local check found **13/16 correct overall** and **2/4 actual billing cases c
 Model Registry is the handoff from model building to the separate production-style deployment workflow. GitHub Actions takes the exact approved package version and uses its registered assets. [Why separate build and deployment?](mlops.md#why-separate-model-building-and-deployment)
 
 1. For the first rehearsal, [run GitHub IAM setup and set repository variables](model-registry-ci-cd.md#github-actions-setup). Reuse this setup for later deployments.
-2. [Find the versioned model package ARN](model-registry-ci-cd.md#find-the-model-package-arn) for the successful `RegisterCandidate` step.
+2. [Find the versioned model package ARN](model-registry-ci-cd.md#find-the-model-package-arn) for the successful `RegisterVolatilityModel` step.
 3. Confirm the package is `Completed` and review the evaluation report. In Studio, select **Approved** from the **Pending Approval** dropdown in the version's **Deploy** card. [Review and approve](model-registry-ci-cd.md#review-and-approve-the-package)
 4. In **GitHub Actions → Deploy approved SageMaker release → Run workflow**, select `main`, paste the ARN into `model_package_arn`, leave **`rollback_demo` unchecked**, and run the workflow.
 5. Open **Deploy and verify the approved model package** in the run log. Confirm the endpoint is `InService` and save the verified baseline `modelVersion` and approved ARN for the drill.
@@ -67,7 +67,7 @@ Keep the baseline endpoint running. Check real-time hosting quota for both fleet
 bash scripts/deploy.sh phase1-rollout-v2
 ```
 
-1. Open the second execution in Studio. After it passes the gate, copy the new `RegisterCandidate` package ARN and approve it the same way as the baseline.
+1. Open the second execution in Studio. After it passes the gate, copy the new `RegisterVolatilityModel` package ARN and approve it the same way as the baseline.
 2. Run **Deploy approved SageMaker release** again on `main`. Paste the second ARN into `model_package_arn` and check **`rollback_demo`**.
 3. In the run log, find **Baseline modelVersion**, **Candidate modelVersion**, and the latency alarm name. SageMaker shifts **100% of traffic** to the candidate. The workflow sends probes while the baseline fleet stays available during the configured ten-minute fleet termination wait.
 4. Show that the candidate alarm entered `ALARM`, CloudFormation reached `UPDATE_ROLLBACK_COMPLETE`, and the original configuration is back in `InService`. The workflow prints **Rollback verified** after a fresh inference returns the baseline `modelVersion`.

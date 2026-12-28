@@ -20,8 +20,8 @@
 | Stage | Handoff |
 |---|---|
 | **Build and launch** | GitHub CI checks the training, evaluation, and serving contracts on the runner. The instructor's AWS launcher provisions the Studio workspace and publishes the checksum-addressed CSV, pipeline definition, and two Linux AMD64 Docker image targets. The pipeline and package use image digests. |
-| **Train** | `TrainModel` fits the classifier and writes the versioned `model.tar.gz` to S3. |
-| **Evaluate and gate** | `EvaluateModel` reads that archive and scores the held-out rows. `CheckBillingRecall` reads the Processing job's `evaluation.json`. A pass registers a package. A miss fails the execution before registration. |
+| **Train** | `TrainNflxVolatilityModel` fits the classifier and writes the versioned `model.tar.gz` to S3. |
+| **Evaluate and gate** | `EvaluateOnRecentMarket` reads that archive and scores the held-out rows. `CheckQualityGate` reads the Processing job's `evaluation.json`. A pass registers a package. A miss fails the execution before registration. |
 | **Register and approve** | The versioned Registry package starts as `PendingManualApproval` and references the exact archive, serving image, and report. The instructor reviews the report and approves the package. |
 | **Promote and verify** | The manually dispatched GitHub workflow requires a package that is `Approved` and `Completed`. CloudFormation applies the Model, EndpointConfig, and Endpoint. The Model specifies the image and artifact. The EndpointConfig selects the Model and the instance settings. The Endpoint is the stable name that callers invoke. A signed invocation checks the returned `modelVersion`. |
 

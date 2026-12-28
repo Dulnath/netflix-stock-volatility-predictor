@@ -3,7 +3,7 @@
 | Incident | Observable result | Response |
 |---|---|---|
 | Training or Processing job fails | Pipeline execution fails before registration | Inspect the failed step, underlying job failure reason, and CloudWatch logs. Verify quotas, image, S3 access, and the job role. |
-| Billing recall misses the gate | `RejectBelowThreshold` fails the execution. It creates no candidate. | Compare the S3 report's recall and billing count with the execution parameter. |
+| Billing recall misses the gate | `RejectFailedModel` fails the execution. It creates no candidate. | Compare the S3 report's recall and billing count with the execution parameter. |
 | GitHub IAM setup cannot configure the provider or STS rejects the subject | IAM setup or workflow authentication fails before promotion | Check the teaching profile's IAM permissions, provider audience, and exact GitHub repository subject on `main`. [GitHub Actions setup](../docs/model-registry-ci-cd.md#github-actions-setup) |
 | Approval or package status blocks promotion | Deploy helper exits `3` without changing the endpoint | Check the exact versioned ARN. Review pending packages and promote only an `Approved`, `Completed` package. |
 | Model archive or serving image is invalid | The helper rejects out-of-scope locations, or the endpoint fails its health check | Inspect the approved package, CloudFormation events, and endpoint logs. Verify the archive layout and image digest. |
